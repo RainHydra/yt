@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TubeStream Pro | Next-Gen YouTube & Playlist Downloader</title>
+  <meta name="description" content="Download YouTube videos in crisp 1080p MP4 or high-fidelity 320kbps MP3 with real-time progress streaming and playlist batch support." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#fdf4ff',
+              100: '#fae8ff',
+              400: '#e879f9',
+              500: '#d946ef',
+              600: '#c026d3',
+              glow: '#ec4899',
+            },
+            accent: {
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'spin-slow': 'spin 8s linear infinite',
+            'gradient-x': 'gradient-x 6s ease infinite',
+            'shimmer': 'shimmer 2s linear infinite',
+          },
+          keyframes: {
+            'gradient-x': {
+              '0%, 100%': { 'background-size': '200% 200%', 'background-position': 'left center' },
+              '50%': { 'background-size': '200% 200%', 'background-position': 'right center' },
+            },
+            shimmer: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(100%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="bg-[#090d16] text-slate-100 min-h-screen font-sans antialiased selection:bg-fuchsia-500 selection:text-white relative overflow-x-hidden">
+
+  <!-- Background Decorative Glowing Orbs -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl filter animate-pulse-slow"></div>
+    <div class="absolute top-1/3 -right-40 w-[30rem] h-[30rem] bg-indigo-600/15 rounded-full blur-3xl filter animate-pulse-slow" style="animation-delay: 1.5s;"></div>
+    <div class="absolute -bottom-40 left-1/3 w-[32rem] h-[32rem] bg-pink-600/15 rounded-full blur-3xl filter animate-pulse-slow" style="animation-delay: 2.5s;"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(#ffffff08_1px,transparent_1px)] [background-size:24px_24px] opacity-40"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+    
+    <!-- Navbar -->
+    <header class="border-b border-white/5 bg-[#090d16]/70 backdrop-blur-xl sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between py-4">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-fuchsia-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-fuchsia-500/25 group-hover:scale-105 transition-transform duration-300">
+            <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">TubeStream</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 text-fuchsia-300 border border-fuchsia-500/30">PRO</span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium tracking-wide">Fast MP4 & MP3 Media Studio</p>
+          </div>
+        </a>
+
+        <!-- Status & Badge -->
+        <div class="flex items-center gap-3">
+          <div id="ffmpegBadge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 -ml-4"></span>
+            <span>FFmpeg Turbo Active</span>
+          </div>
+          <button id="helpBtn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors" title="Features & Info">
+            <i data-lucide="help-circle" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+      
+      <!-- Hero Header -->
+      <div class="text-center space-y-4 max-w-2xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-xs font-medium text-slate-300 shadow-inner">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-fuchsia-400"></i>
+          <span>High-Bitrate 320kbps MP3 & Crisp 1080p MP4</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          Download YouTube Media <br />
+          <span class="bg-gradient-to-r from-fuchsia-400 via-pink-400 to-indigo-400 bg-clip-text text-transparent">With Live Real-Time Stream</span>
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Parse video streams, extract studio audio, download full playlists as ZIP, with automatic background cleanup.
+        </p>
+      </div>
+
+      <!-- Mode Selector Tabs -->
+      <div class="flex justify-center">
+        <div class="inline-flex p-1.5 rounded-2xl bg-slate-900/80 border border-white/10 backdrop-blur-xl shadow-xl shadow-black/40">
+          <button id="modeSingleBtn" class="flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium text-sm transition-all duration-300 bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white shadow-lg shadow-fuchsia-600/30">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            <span>Single Video</span>
+          </button>
+          <button id="modePlaylistBtn" class="flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium text-sm transition-all duration-300 text-slate-400 hover:text-slate-200">
+            <i data-lucide="list-music" class="w-4 h-4"></i>
+            <span>YouTube Playlist</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 font-semibold border border-indigo-500/30">BATCH</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Input Card (Glassmorphism) -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-2xl shadow-purple-950/20 border border-white/10">
+        <div class="space-y-4">
+          
+          <!-- URL Input Bar -->
+          <div class="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1 group">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-fuchsia-400 transition-colors">
+                <i data-lucide="link-2" class="w-5 h-5"></i>
+              </div>
+              <input 
+                type="text" 
+                id="urlInput" 
+                placeholder="Paste YouTube Video or Playlist link here (e.g. https://www.youtube.com/watch?v=...)" 
+                class="w-full pl-12 pr-24 py-4 rounded-2xl bg-slate-950/70 border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-500 focus:ring-4 focus:ring-fuchsia-500/20 font-sans text-sm sm:text-base transition-all duration-300"
+                autocomplete="off"
+              />
+              <!-- Quick Paste & Clear Buttons -->
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center gap-1.5">
+                <button id="clearBtn" class="hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/5 transition-colors" title="Clear input">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <button id="pasteBtn" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-white/10 transition-all" title="Paste from clipboard">
+                  <i data-lucide="clipboard" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Paste</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Fetch / Analyze Button -->
+            <button 
+              id="fetchBtn" 
+              class="px-8 py-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-600 to-indigo-600 hover:from-fuchsia-500 hover:via-pink-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl shadow-fuchsia-600/30 hover:shadow-fuchsia-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i data-lucide="search" id="fetchIcon" class="w-5 h-5"></i>
+              <span id="fetchSpinner" class="hidden"><i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i></span>
+              <span id="fetchBtnText">Analyze Link</span>
+            </button>
+          </div>
+
+          <!-- Quick Samples / Shortcuts -->
+          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-400">
+            <span class="font-medium text-slate-500">Quick Test:</span>
+            <button class="sample-link px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/5 transition-colors" data-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+              🎵 Never Gonna Give You Up
+            </button>
+            <button class="sample-link px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/5 transition-colors" data-url="https://www.youtube.com/watch?v=jNQXAC9IVRw">
+              🎥 First YouTube Video (4K)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State Skeleton -->
+      <div id="loadingSkeleton" class="hidden glass-card rounded-3xl p-6 sm:p-8 space-y-6 animate-pulse">
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="w-full md:w-72 h-44 bg-white/10 rounded-2xl"></div>
+          <div class="flex-1 space-y-3">
+            <div class="h-6 bg-white/10 rounded-lg w-3/4"></div>
+            <div class="h-4 bg-white/5 rounded-lg w-1/2"></div>
+            <div class="h-10 bg-white/5 rounded-xl w-full mt-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video / Playlist Metadata Preview Card -->
+      <div id="previewCard" class="hidden glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden border border-white/10 shadow-2xl transition-all duration-500">
+        
+        <!-- Single Video Preview Content -->
+        <div id="singlePreviewContent" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            
+            <!-- Video Thumbnail with Duration overlay -->
+            <div class="md:col-span-5 relative group rounded-2xl overflow-hidden shadow-lg border border-white/10 bg-slate-950">
+              <img id="videoThumb" src="" alt="Thumbnail" class="w-full h-48 sm:h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+              <div class="absolute bottom-3 right-3 px-2 py-1 rounded-md bg-black/80 backdrop-blur-md text-[11px] font-mono font-semibold text-white border border-white/10 flex items-center gap-1">
+                <i data-lucide="clock" class="w-3 h-3 text-fuchsia-400"></i>
+                <span id="videoDuration">--:--</span>
+              </div>
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md text-[11px] font-semibold text-white border border-white/10 flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-3 h-3 text-indigo-400"></i>
+                <span id="videoViews">0 views</span>
+              </div>
+            </div>
+
+            <!-- Video Metadata Details -->
+            <div class="md:col-span-7 space-y-4">
+              <div>
+                <h3 id="videoTitle" class="text-lg sm:text-xl font-bold text-white line-clamp-2 leading-snug"></h3>
+                <div class="flex items-center gap-2 mt-2 text-xs text-slate-400">
+                  <div class="w-5 h-5 rounded-full bg-gradient-to-tr from-fuchsia-500 to-indigo-500 flex items-center justify-center text-[10px] font-bold text-white uppercase" id="channelAvatar">
+                    Y
+                  </div>
+                  <span id="videoUploader" class="font-medium text-slate-300"></span>
+                </div>
+              </div>
+
+              <!-- Format Mode Selector (Video MP4 vs Audio MP3) -->
+              <div class="space-y-3 pt-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Select Output Format</span>
+                  <div class="flex rounded-xl p-1 bg-slate-950/80 border border-white/10">
+                    <button id="tabVideo" class="px-3 py-1 rounded-lg text-xs font-semibold bg-fuchsia-600 text-white shadow-md transition-all flex items-center gap-1.5">
+                      <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                      <span>Video (MP4)</span>
+                    </button>
+                    <button id="tabAudio" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
+                      <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                      <span>Audio (MP3)</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Video Quality Grid -->
+                <div id="videoQualityGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  <!-- Dynamically injected -->
+                </div>
+
+                <!-- Audio Quality Grid (Hidden by default) -->
+                <div id="audioQualityGrid" class="hidden grid grid-cols-2 sm:grid-cols-2 gap-2.5">
+                  <!-- Dynamically injected -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Playlist Preview Content (Hidden unless playlist) -->
+        <div id="playlistPreviewContent" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+            <div class="flex items-center gap-4">
+              <img id="playlistThumb" src="" alt="Playlist" class="w-16 h-16 rounded-xl object-cover border border-white/10 shadow-md" />
+              <div>
+                <h3 id="playlistTitle" class="text-lg font-bold text-white"></h3>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  By <span id="playlistUploader" class="text-slate-300 font-medium"></span> • 
+                  <span id="playlistCount" class="text-fuchsia-400 font-semibold">0 tracks</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Playlist Actions -->
+            <div class="flex items-center gap-2">
+              <button id="selectAllBtn" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium border border-white/10 transition-colors">
+                Select All
+              </button>
+              <button id="deselectAllBtn" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium border border-white/10 transition-colors">
+                Deselect All
+              </button>
+            </div>
+          </div>
+
+          <!-- Playlist Format Options -->
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/60 border border-white/10">
+            <span class="text-xs font-medium text-slate-300">Format for all selected tracks:</span>
+            <div class="flex items-center gap-2">
+              <select id="playlistFormatSelect" class="bg-slate-900 text-white text-xs rounded-xl px-3 py-2 border border-white/15 focus:outline-none focus:border-fuchsia-500">
+                <option value="audio:320k">🎵 MP3 Audio (320 kbps Studio)</option>
+                <option value="audio:256k">🎵 MP3 Audio (256 kbps High)</option>
+                <option value="audio:128k">🎵 MP3 Audio (128 kbps Standard)</option>
+                <option value="video:1080p">🎥 MP4 Video (1080p Full HD)</option>
+                <option value="video:720p">🎥 MP4 Video (720p HD)</option>
+                <option value="video:best">🎥 MP4 Video (Best Available)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Playlist Tracks List Scrollbox -->
+          <div class="space-y-2 max-h-72 overflow-y-auto pr-2 custom-scrollbar" id="playlistTracksList">
+            <!-- Dynamically populated entries -->
+          </div>
+        </div>
+
+        <!-- Download Action Button -->
+        <div class="pt-6 border-t border-white/10 mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-xs text-slate-400 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <span>No watermarks • Direct streams • 100% Free</span>
+          </div>
+
+          <button 
+            id="startDownloadBtn" 
+            class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-600 to-indigo-600 hover:from-fuchsia-500 hover:via-pink-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl shadow-fuchsia-600/30 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <i data-lucide="download" class="w-5 h-5"></i>
+            <span id="downloadBtnText">Start High-Speed Download</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Live Download Progress & Status Card -->
+      <div id="progressCard" class="hidden glass-card rounded-3xl p-6 sm:p-8 space-y-6 border border-fuchsia-500/30 shadow-2xl shadow-fuchsia-950/30 transition-all duration-300">
+        
+        <!-- Header & State Badge -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="progressStatusIcon" class="w-9 h-9 rounded-xl bg-fuchsia-500/20 text-fuchsia-400 border border-fuchsia-500/30 flex items-center justify-center">
+              <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+            </div>
+            <div>
+              <h4 id="progressStatusTitle" class="text-base font-bold text-white">Downloading Stream...</h4>
+              <p id="progressStatusSub" class="text-xs text-slate-400 font-mono">Initializing connection to YouTube servers...</p>
+            </div>
+          </div>
+          
+          <button id="cancelTaskBtn" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-colors">
+            Cancel
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-mono text-slate-300">
+            <span id="progressPercentText" class="font-bold text-fuchsia-400 text-sm">0%</span>
+            <span id="progressBytesText">0 MB / 0 MB</span>
+          </div>
+
+          <div class="h-3.5 w-full bg-slate-950 rounded-full overflow-hidden p-0.5 border border-white/10 shadow-inner">
+            <div 
+              id="progressBarFill" 
+              class="h-full rounded-full bg-gradient-to-r from-fuchsia-500 via-pink-500 to-indigo-500 transition-all duration-300 relative"
+              style="width: 0%"
+            >
+              <div class="absolute inset-0 bg-white/20 animate-shimmer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Grid (Speed, ETA, Filesize) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="p-3 rounded-2xl bg-slate-950/60 border border-white/5 space-y-1">
+            <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+              <i data-lucide="zap" class="w-3 h-3 text-amber-400"></i> Speed
+            </span>
+            <p id="statSpeed" class="text-sm font-mono font-bold text-white">-- KB/s</p>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-950/60 border border-white/5 space-y-1">
+            <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+              <i data-lucide="hourglass" class="w-3 h-3 text-indigo-400"></i> ETA
+            </span>
+            <p id="statEta" class="text-sm font-mono font-bold text-white">--:--</p>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-950/60 border border-white/5 space-y-1">
+            <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+              <i data-lucide="hard-drive" class="w-3 h-3 text-emerald-400"></i> Total Size
+            </span>
+            <p id="statTotalSize" class="text-sm font-mono font-bold text-white">Calculating...</p>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-950/60 border border-white/5 space-y-1">
+            <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+              <i data-lucide="cpu" class="w-3 h-3 text-fuchsia-400"></i> Engine
+            </span>
+            <p class="text-sm font-mono font-bold text-white">yt-dlp + FFmpeg</p>
+          </div>
+        </div>
+
+        <!-- Download Finished Action Banner -->
+        <div id="downloadReadyBanner" class="hidden pt-4 border-t border-white/10 space-y-4">
+          <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <i data-lucide="check-circle" class="w-6 h-6"></i>
+            </div>
+            <div class="flex-1">
+              <h5 class="text-sm font-bold text-white" id="finishedFileName">Your file is ready!</h5>
+              <p class="text-xs text-slate-400">File rendered and merged at maximum fidelity.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-3">
+            <a 
+              id="finalDownloadBtn" 
+              href="#" 
+              download 
+              class="w-full sm:flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-center text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
+            >
+              <i data-lucide="download" class="w-5 h-5"></i>
+              <span>Save File to Device</span>
+            </a>
+
+            <button 
+              id="copyDownloadLinkBtn" 
+              class="w-full sm:w-auto px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-semibold flex items-center justify-center gap-2 border border-white/10 transition-colors"
+            >
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>Copy Link</span>
+            </button>
+
+            <button 
+              id="resetBtn" 
+              class="w-full sm:w-auto px-5 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-sm font-semibold flex items-center justify-center gap-2 border border-white/10 transition-colors"
+            >
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>New Download</span>
+            </button>
+          </div>
+
+          <p class="text-[11px] text-center text-slate-500">
+            🔒 Auto-cleanup active: temporary files are automatically wiped after download to ensure zero server bloat.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
+        <div class="p-5 rounded-2xl bg-slate-900/40 border border-white/5 space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-fuchsia-500/10 text-fuchsia-400 flex items-center justify-center">
+            <i data-lucide="film" class="w-4 h-4"></i>
+          </div>
+          <h4 class="text-sm font-bold text-white">Full HD 1080p MP4</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Automatic audio + video stream merging with FFmpeg for crystal-clear playback.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/40 border border-white/5 space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="music" class="w-4 h-4"></i>
+          </div>
+          <h4 class="text-sm font-bold text-white">320kbps Studio MP3</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Extract pure, rich acoustic tracks with embedded ID3 metadata and tags.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/40 border border-white/5 space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </div>
+          <h4 class="text-sm font-bold text-white">Zero Server Footprint</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Instant background cleaner automatically frees storage after user download.
+          </p>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 bg-[#090d16]/80 backdrop-blur-xl py-6 mt-12">
+      <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500 space-y-2">
+        <p>TubeStream Pro • Built with FastAPI, yt-dlp, FFmpeg, and Modern JavaScript</p>
+        <p class="text-[11px] text-slate-600">For personal and educational backup purposes only. Respect copyright laws.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-4 border border-white/10 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="info" class="w-5 h-5 text-fuchsia-400"></i>
+          About TubeStream Pro
+        </h3>
+        <button id="closeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="text-xs text-slate-300 space-y-3 leading-relaxed">
+        <p>TubeStream Pro is an ultra-fast YouTube media extraction tool powered by <span class="text-fuchsia-400 font-semibold">yt-dlp</span> and <span class="text-indigo-400 font-semibold">FastAPI</span>.</p>
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
+          <p class="font-semibold text-white">✨ Key Highlights:</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-400">
+            <li>Live progress streaming via Server-Sent Events (SSE).</li>
+            <li>Lossless audio extraction up to 320 kbps MP3.</li>
+            <li>Multi-track Playlist batch download with ZIP packaging.</li>
+            <li>Auto-cleanup manager ensures 0 MB lingering temporary storage.</li>
+          </ul>
+        </div>
+      </div>
+      <button id="modalOkBtn" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Frontend JS Application -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
